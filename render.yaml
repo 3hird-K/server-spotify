@@ -1,0 +1,44 @@
+# render.yaml — Infrastructure as Code for Render
+# Docs: https://render.com/docs/infrastructure-as-code
+
+services:
+  - type: web
+    name: django-clerk-neon-api
+    runtime: python
+    plan: free
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 120"
+    healthCheckPath: /api/health/
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: ALLOWED_HOSTS
+        value: "django-clerk-neon-api.onrender.com"
+      - key: PYTHON_VERSION
+        value: "3.11.6"
+
+      # Neon DB — set these manually in Render Dashboard
+      - key: DATABASE_URL
+        sync: false          # set manually in dashboard
+      - key: PGDATABASE
+        sync: false
+      - key: PGUSER
+        sync: false
+      - key: PGPASSWORD
+        sync: false
+      - key: PGHOST
+        sync: false
+
+      # Clerk — set these manually in Render Dashboard
+      - key: CLERK_SECRET_KEY
+        sync: false
+      - key: CLERK_PEM_PUBLIC_KEY
+        sync: false
+      - key: CLERK_WEBHOOK_SECRET
+        sync: false
+
+      # CORS
+      - key: CORS_ALLOWED_ORIGINS
+        value: "https://your-frontend.vercel.app"
